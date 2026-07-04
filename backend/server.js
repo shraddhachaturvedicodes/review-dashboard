@@ -1,6 +1,9 @@
 const express = require('express')
 const cors = require('cors')
+const mongoose = require('mongoose')
 require('dotenv').config()
+
+const Analysis = require('./models/Analysis')
 
 const app = express()
 const PORT = process.env.PORT || 5000
@@ -8,110 +11,89 @@ const PORT = process.env.PORT || 5000
 app.use(cors())
 app.use(express.json())
 
-// In-memory data store
-let analyses = [
-  {
-    id: 1,
-    review: "The host was incredibly warm and welcoming, made our stay memorable.",
-    sentiment: "Positive",
-    theme: "Host",
-    response: "We're so glad you felt at home with us. Thank you for the kind words!",
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: 2,
-    review: "Food was below expectations for the price we paid.",
-    sentiment: "Negative",
-    theme: "Food",
-    response: "We sincerely apologize and are working to improve our menu quality.",
-    createdAt: new Date().toISOString()
+// GET /api/analyses — get all
+app.get('/api/analyses', async (req, res) => {
+  try {
+    const analyses = await Analysis.find().sort({ createdAt: -1 })
+    res.status(200).json(analyses)
+  } catch (err) {
+    console.error('GET /api/analyses error:', err.message)
+    res.status(500).json({ error: 'Failed to fetch analyses' })
   }
-]
-let nextId = 3
-
-// Helper — find analysis by id
-const findAnalysis = (id) => analyses.find(a => a.id === parseInt(id))
-
-// GET /api/analyses — list all
-app.get('/api/analyses', (req, res) => {
-  res.status(200).json(analyses)
 })
 
-// GET /api/analyses/search?theme=Food&sentiment=Positive — search/filter
-app.get('/api/analyses/search', (req, res) => {
-  const { theme, sentiment, q } = req.query
-  let results = analyses
-
-  if (theme) {
-    results = results.filter(a => a.theme.toLowerCase() === theme.toLowerCase())
+// GET /api/analyses/search
+app.get('/api/analyses/search', async (req, res) => {
+  try {
+    const { theme, sentiment, q } = req.query
+    const filter = {}
+    if (theme) filter.theme = theme
+    if (sentiment) filter.sentiment = sentiment
+    if (q) filter.review = { $regex: q, $options: 'i' }
+    const results = await Analysis.find(filter).sort({ createdAt: -1 })
+    res.status(200).json(results)
+  } catch (err) {
+    console.error('GET /api/analyses/search error:', err.message)
+    res.status(500).json({ error: 'Search failed' })
   }
-  if (sentiment) {
-    results = results.filter(a => a.sentiment.toLowerCase() === sentiment.toLowerCase())
-  }
-  if (q) {
-    results = results.filter(a => a.review.toLowerCase().includes(q.toLowerCase()))
-  }
-
-  res.status(200).json(results)
 })
 
 // GET /api/analyses/:id — get single
-app.get('/api/analyses/:id', (req, res) => {
-  const analysis = findAnalysis(req.params.id)
-  if (!analysis) {
-    return res.status(404).json({ error: 'Analysis not found' })
+app.get('/api/analyses/:id', async (req, res) => {
+  try {
+    const analysis = await Analysis.findById(req.params.id)
+    if (!analysis) return res.status(404).json({ error: 'Analysis not found' })
+    res.status(200).json(analysis)
+  } catch (err) {
+    console.error('GET /api/analyses/:id error:', err.message)
+    res.status(500).json({ error: 'Failed to fetch analysis' })
   }
-  res.status(200).json(analysis)
 })
 
-// POST /api/analyses — create new
-app.post('/api/analyses', (req, res) => {
-  const { review, sentiment, theme, response } = req.body
-
-  if (!review || !sentiment || !theme || !response) {
-    return res.status(400).json({ error: 'review, sentiment, theme, and response are all required' })
+// POST /api/analyses — create
+app.post('/api/analyses', async (req, res) => {
+  try {
+    const { review, sentiment, theme, response } = req.body
+    if (!review || !sentiment || !theme || !response) {
+      return res.status(400).json({ error: 'review, sentiment, theme, and response are all required' })
+    }
+    const analysis = await Analysis.create({ review, sentiment, theme, response })
+    res.status(201).json(analysis)
+  } catch (err) {
+    console.error('POST /api/analyses error:', err.message)
+    res.status(500).json({ error: 'Failed to create analysis' })
   }
-
-  const newAnalysis = {
-    id: nextId++,
-    review,
-    sentiment,
-    theme,
-    response,
-    createdAt: new Date().toISOString()
-  }
-
-  analyses.push(newAnalysis)
-  res.status(201).json(newAnalysis)
 })
 
 // PUT /api/analyses/:id — update
-app.put('/api/analyses/:id', (req, res) => {
-  const analysis = findAnalysis(req.params.id)
-  if (!analysis) {
-    return res.status(404).json({ error: 'Analysis not found' })
+app.put('/api/analyses/:id', async (req, res) => {
+  try {
+    const analysis = await Analysis.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true }
+    )
+    if (!analysis) return res.status(404).json({ error: 'Analysis not found' })
+    res.status(200).json(analysis)
+  } catch (err) {
+    console.error('PUT /api/analyses/:id error:', err.message)
+    res.status(500).json({ error: 'Failed to update analysis' })
   }
-
-  const { review, sentiment, theme, response } = req.body
-  if (review !== undefined) analysis.review = review
-  if (sentiment !== undefined) analysis.sentiment = sentiment
-  if (theme !== undefined) analysis.theme = theme
-  if (response !== undefined) analysis.response = response
-
-  res.status(200).json(analysis)
 })
 
 // DELETE /api/analyses/:id — delete
-app.delete('/api/analyses/:id', (req, res) => {
-  const index = analyses.findIndex(a => a.id === parseInt(req.params.id))
-  if (index === -1) {
-    return res.status(404).json({ error: 'Analysis not found' })
+app.delete('/api/analyses/:id', async (req, res) => {
+  try {
+    const analysis = await Analysis.findByIdAndDelete(req.params.id)
+    if (!analysis) return res.status(404).json({ error: 'Analysis not found' })
+    res.status(204).send()
+  } catch (err) {
+    console.error('DELETE /api/analyses/:id error:', err.message)
+    res.status(500).json({ error: 'Failed to delete analysis' })
   }
-  analyses.splice(index, 1)
-  res.status(204).send()
 })
 
-// 404 handler for unmatched routes
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' })
 })
@@ -122,6 +104,15 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong on the server' })
 })
 
-app.listen(PORT, () => {
-  console.log(`✅ GuestLens backend running on http://localhost:${PORT}`)
-})
+// Connect to MongoDB FIRST, then start server
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log('✅ Connected to MongoDB Atlas')
+    app.listen(PORT, () => {
+      console.log(`✅ GuestLens backend running on http://localhost:${PORT}`)
+    })
+  })
+  .catch((err) => {
+    console.error('❌ MongoDB connection error:', err.message)
+    process.exit(1)
+  })
