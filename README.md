@@ -133,3 +133,33 @@ Built as part of the TBI-GEU Summer Internship Program 2026 — AI-Assisted Full
 **Intern:** Shraddha Chaturvedi
 **Intern ID:** TBI-26101134
 **Institution:** Graphic Era University, Dehradun
+
+## Database
+
+**Choice:** MongoDB Atlas (cloud-hosted NoSQL database)
+
+**Why MongoDB:** Review analyses have a consistent, document-based structure — each analysis is a self-contained record with review text, sentiment, theme, and response. MongoDB's flexible document model fits this perfectly without needing relational joins.
+
+**ODM:** Mongoose — provides schema validation, typed models, and clean async/await query syntax.
+
+**Schema:**
+
+The app has one collection: `analyses`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| _id | ObjectId | auto | MongoDB auto-generated unique ID |
+| review | String | yes | Original guest review text |
+| sentiment | String | yes | Positive, Neutral, or Negative |
+| theme | String | yes | Food, Host, Cleanliness, Location, Value, or Experience |
+| response | String | yes | AI-generated management response |
+| createdAt | Date | auto | Timestamp set automatically on creation |
+
+## Set Up the Database
+
+1. Create a free MongoDB Atlas account at mongodb.com/cloud/atlas
+2. Create a new M0 (free) cluster
+3. Create a database user with read/write access
+4. Add your IP to the Network Access list (or allow 0.0.0.0/0 for development)
+5. Get your connection string from Connect → Drivers → Node.js
+6. Add it to backend/.env as MONGO_URI
