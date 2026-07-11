@@ -2,9 +2,14 @@ const mongoose = require('mongoose')
 
 /**
  * Analysis model
- * Fields: review, sentiment, theme, response, createdAt
+ * Fields: userId, review, sentiment, theme, response, createdAt
  */
 const analysisSchema = new mongoose.Schema({
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  },
   review: {
     type: String,
     required: true,

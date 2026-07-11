@@ -1,19 +1,26 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTheme } from '../context/ThemeContext'
+import { useAuth } from '../context/AuthContext'
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
+  const { user, logout } = useAuth()
 
   const navLinks = [
     { label: 'Home', path: '/' },
     { label: 'Dashboard', path: '/dashboard' },
     { label: 'About', path: '/about' },
     { label: 'History', path: '/history' },
-    
   ]
+
+  const handleLogout = () => {
+    logout()
+    navigate('/')
+  }
 
   return (
     <header style={{ backgroundColor: '#f5f0e8' }} className="dark:bg-stone-900 border-b border-stone-200 dark:border-stone-700 sticky top-0 z-50">
@@ -44,20 +51,35 @@ function Header() {
               {link.label}
             </Link>
           ))}
-          <Link
-            to="/login"
-            className="text-sm font-medium px-4 py-2 rounded-full border transition-colors dark:text-white dark:border-stone-500"
-            style={{ borderColor: '#1a1a1a', color: '#1a1a1a' }}
-          >
-            Sign in
-          </Link>
+
+          {user ? (
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-[#6a5a4a] dark:text-stone-300">
+                Hi, {user.name?.split(' ')[0]}
+              </span>
+              <button
+                onClick={handleLogout}
+                className="text-sm font-medium px-4 py-2 rounded-full border transition-colors dark:text-white dark:border-stone-500"
+                style={{ borderColor: '#1a1a1a', color: '#1a1a1a' }}
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="text-sm font-medium px-4 py-2 rounded-full border transition-colors dark:text-white dark:border-stone-500"
+              style={{ borderColor: '#1a1a1a', color: '#1a1a1a' }}
+            >
+              Sign in
+            </Link>
+          )}
 
           <button
             onClick={toggleTheme}
             className="w-9 h-9 rounded-full flex items-center justify-center border transition-colors dark:border-stone-600 dark:text-white"
             style={{ borderColor: '#1a1a1a', color: '#1a1a1a' }}
             aria-label="Toggle dark mode"
-            title="Toggle dark mode"
           >
             {theme === 'light' ? '🌙' : '☀️'}
           </button>
@@ -68,7 +90,6 @@ function Header() {
             onClick={toggleTheme}
             className="w-8 h-8 rounded-full flex items-center justify-center border dark:border-stone-600"
             style={{ borderColor: '#1a1a1a' }}
-            aria-label="Toggle dark mode"
           >
             {theme === 'light' ? '🌙' : '☀️'}
           </button>
@@ -85,7 +106,15 @@ function Header() {
               {link.label}
             </Link>
           ))}
-          <Link to="/login" className="text-sm font-medium dark:text-stone-200" style={{ color: '#1a1a1a' }} onClick={() => setMenuOpen(false)}>Sign in</Link>
+          {user ? (
+            <button onClick={handleLogout} className="text-sm font-medium text-left" style={{ color: '#e8682a' }}>
+              Logout
+            </button>
+          ) : (
+            <Link to="/login" className="text-sm font-medium dark:text-stone-200" style={{ color: '#1a1a1a' }} onClick={() => setMenuOpen(false)}>
+              Sign in
+            </Link>
+          )}
         </div>
       )}
     </header>

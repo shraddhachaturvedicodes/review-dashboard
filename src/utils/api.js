@@ -1,7 +1,16 @@
 const API_BASE = 'http://localhost:5000/api'
 
+const getToken = () => localStorage.getItem('guestlens-token')
+
+const authHeaders = () => ({
+  'Content-Type': 'application/json',
+  'Authorization': `Bearer ${getToken()}`
+})
+
 export async function getAnalyses() {
-  const res = await fetch(`${API_BASE}/analyses`)
+  const res = await fetch(`${API_BASE}/analyses`, {
+    headers: authHeaders()
+  })
   if (!res.ok) throw new Error('Failed to fetch analyses')
   return res.json()
 }
@@ -9,7 +18,7 @@ export async function getAnalyses() {
 export async function createAnalysis(data) {
   const res = await fetch(`${API_BASE}/analyses`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders(),
     body: JSON.stringify(data)
   })
   if (!res.ok) throw new Error('Failed to save analysis')
@@ -18,8 +27,31 @@ export async function createAnalysis(data) {
 
 export async function deleteAnalysis(id) {
   const res = await fetch(`${API_BASE}/analyses/${id}`, {
-    method: 'DELETE'
+    method: 'DELETE',
+    headers: authHeaders()
   })
   if (!res.ok) throw new Error('Failed to delete analysis')
   return true
+}
+
+export async function registerUser(name, email, password) {
+  const res = await fetch(`${API_BASE}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, password })
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || 'Registration failed')
+  return data
+}
+
+export async function loginUser(email, password) {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || 'Login failed')
+  return data
 }

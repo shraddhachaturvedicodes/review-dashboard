@@ -31,7 +31,7 @@ function History() {
   const handleDelete = async (id) => {
     try {
       await deleteAnalysis(id)
-      setAnalyses(analyses.filter(a => a.id !== id))
+      setAnalyses(analyses.filter(a => a._id !== id))
       showToast('Analysis deleted', 'success')
     } catch (err) {
       showToast('Failed to delete analysis', 'error')
@@ -85,7 +85,7 @@ function History() {
                       Saved {new Date(a.createdAt).toLocaleString()}
                     </p>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => handleDelete(a.id)}>
+                  <Button variant="outline" size="sm" onClick={() => handleDelete(a._id)}>
                     Delete
                   </Button>
                 </div>
