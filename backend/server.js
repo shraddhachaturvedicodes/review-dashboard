@@ -8,6 +8,7 @@ require('dotenv').config()
 const Analysis = require('./models/Analysis')
 const requireAuth = require('./middleware/requireAuth')
 const authRoutes = require('./routes/auth')
+const aiRoutes = require('./routes/ai')
 
 const app = express()
 const PORT = process.env.PORT || 5000
@@ -19,6 +20,7 @@ app.use(passport.initialize())
 
 // Auth routes
 app.use('/api/auth', authRoutes)
+app.use('/api/ai', aiRoutes)
 
 // GET /api/analyses — protected
 app.get('/api/analyses', requireAuth, async (req, res) => {
