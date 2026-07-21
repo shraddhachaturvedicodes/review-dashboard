@@ -55,3 +55,14 @@ export async function loginUser(email, password) {
   if (!res.ok) throw new Error(data.error || 'Login failed')
   return data
 }
+
+export async function updateAnalysis(id, data) {
+  const res = await fetch(`${API_BASE}/analyses/${id}`, {
+    method: 'PUT',
+    headers: authHeaders(),
+    body: JSON.stringify(data)
+  })
+  const json = await res.json()
+  if (!res.ok) throw new Error(json.error || 'Failed to update analysis')
+  return json
+}
