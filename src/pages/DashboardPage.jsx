@@ -73,7 +73,15 @@ function DashboardPage() {
             </div>
           </div>
         )}
-
+        {!isLoading && !error && results.length === 0 && (
+          <div className="bg-white dark:bg-stone-800 rounded-2xl border border-[#e8e0d4] dark:border-stone-700 p-10 text-center mb-4">
+            <div className="text-4xl mb-4">🔍</div>
+            <h3 className="text-lg font-semibold text-[#1a1a1a] dark:text-white mb-2">No results yet</h3>
+            <p className="text-sm text-[#8a7a6a] dark:text-stone-400">
+              Paste a guest review above and click Analyze to see sentiment, theme, and a suggested response.
+            </p>
+          </div>
+        )}
         {results.length > 0 && (
           <>
             <SummaryCard results={results} />
