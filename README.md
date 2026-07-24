@@ -15,13 +15,20 @@ An AI-powered web tool that analyzes guest reviews for eco-homestays — classif
 - Single and bulk review input
 - AI sentiment classification (Positive / Neutral / Negative)
 - Theme tagging (Food, Host, Cleanliness, Location, Value, Experience)
-- Management response generation
-- Visual analytics dashboard
-- CSV export
+- AI-generated management response via backend endpoint
+- Visual analytics dashboard (sentiment + theme charts)
+- CSV export of full analysis report
+- Save analyses to MongoDB via authenticated API
+- Full CRUD on saved analyses — create, read, update, delete from UI
+- History page showing all past analyses per user
 - Reusable component library (Button, Input, Modal, Toast, Loader)
-- Dark/light mode toggle with persistence
-- Backend API with saved analysis history
-- Search and filter saved analyses by theme or sentiment
+- Dark/light mode toggle with localStorage persistence
+- JWT authentication with register, login, and logout
+- GitHub OAuth via Passport.js
+- Protected routes — unauthenticated users redirected to /login
+- Rate limiting and input validation on auth endpoints
+- Error boundary for graceful error handling
+- Responsive layout across mobile, tablet, and desktop
 
 ## Project Structure
 review-dashboard/
