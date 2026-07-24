@@ -61,6 +61,8 @@ function Header() {
                 onClick={handleLogout}
                 className="text-sm font-medium px-4 py-2 rounded-full border transition-colors dark:text-white dark:border-stone-500"
                 style={{ borderColor: '#1a1a1a', color: '#1a1a1a' }}
+                title="Sign out of GuestLens"
+                aria-label="Logout"
               >
                 Logout
               </button>
@@ -80,6 +82,7 @@ function Header() {
             className="w-9 h-9 rounded-full flex items-center justify-center border transition-colors dark:border-stone-600 dark:text-white"
             style={{ borderColor: '#1a1a1a', color: '#1a1a1a' }}
             aria-label="Toggle dark mode"
+            title="Toggle dark mode"
           >
             {theme === 'light' ? '🌙' : '☀️'}
           </button>
@@ -90,10 +93,11 @@ function Header() {
             onClick={toggleTheme}
             className="w-8 h-8 rounded-full flex items-center justify-center border dark:border-stone-600"
             style={{ borderColor: '#1a1a1a' }}
+            aria-label="Toggle dark mode"
           >
             {theme === 'light' ? '🌙' : '☀️'}
           </button>
-          <button onClick={() => setMenuOpen(!menuOpen)}>
+          <button onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
             <span className="text-xl dark:text-white">{menuOpen ? '✕' : '☰'}</span>
           </button>
         </div>

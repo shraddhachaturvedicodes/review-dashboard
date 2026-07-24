@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Footer from '../components/Footer'
 import { Button, Loader, Toast, Modal, Input } from '../components/ui'
 import { getAnalyses, deleteAnalysis, updateAnalysis } from '../utils/api'
 
 function History() {
+  const navigate = useNavigate()
   const [analyses, setAnalyses] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [toast, setToast] = useState({ visible: false, message: '', type: 'success' })
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [editTarget, setEditTarget] = useState(null)
@@ -17,15 +20,17 @@ function History() {
     setTimeout(() => setToast({ visible: true, message, type }), 50)
   }
 
-  const fetchAnalyses = async () => {
-    setIsLoading(true)
+  const fetchAnalyses = async (isRefresh = false) => {
+    if (isRefresh) setIsRefreshing(true)
+    else setIsLoading(true)
     try {
       const data = await getAnalyses()
       setAnalyses(data)
     } catch (err) {
       showToast('Could not load saved analyses from server', 'error')
     }
-    setIsLoading(false)
+    if (isRefresh) setIsRefreshing(false)
+    else setIsLoading(false)
   }
 
   useEffect(() => {
@@ -74,15 +79,22 @@ function History() {
   return (
     <div className="min-h-screen flex flex-col bg-[#f7f4ef] dark:bg-stone-900">
       <main className="flex-1 max-w-5xl mx-auto px-6 py-12 w-full">
-        <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: '#e8682a' }}>
-          Saved History
-        </span>
-        <h1 className="text-4xl font-bold mt-1 mb-2 text-[#1a1a1a] dark:text-white">
-          Past Analyses
-        </h1>
-        <p className="text-sm mb-10 text-[#8a7a6a] dark:text-stone-400">
-          Reviews saved from the dashboard, fetched live from the backend API.
-        </p>
+        <div className="flex items-start justify-between mb-10">
+          <div>
+            <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: '#e8682a' }}>
+              Saved History
+            </span>
+            <h1 className="text-4xl font-bold mt-1 mb-2 text-[#1a1a1a] dark:text-white">
+              Past Analyses
+            </h1>
+            <p className="text-sm text-[#8a7a6a] dark:text-stone-400">
+              Reviews saved from the dashboard, fetched live from the backend API.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => fetchAnalyses(true)} disabled={isRefreshing}>
+            {isRefreshing ? 'Refreshing...' : '🔄 Refresh'}
+          </Button>
+        </div>
 
         {isLoading ? (
           <div className="flex justify-center py-20">
@@ -95,7 +107,7 @@ function History() {
             <p className="text-sm text-[#8a7a6a] dark:text-stone-400 mb-6">
               Go to the Dashboard, analyze a guest review, and click Save to see it here.
             </p>
-            <Button variant="primary" size="sm" onClick={() => window.location.href = '/dashboard'}>
+            <Button variant="primary" size="sm" onClick={() => navigate('/dashboard')}>
               Go to Dashboard
             </Button>
           </div>
@@ -135,29 +147,15 @@ function History() {
       </main>
       <Footer />
 
-      {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-        title="Delete Analysis"
-      >
+      <Modal isOpen={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Delete Analysis">
         <p className="mb-4">Are you sure you want to delete this analysis? This action cannot be undone.</p>
         <div className="flex gap-3">
-          <Button variant="primary" size="sm" onClick={handleDeleteConfirm}>
-            Yes, delete
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setDeleteTarget(null)}>
-            Cancel
-          </Button>
+          <Button variant="primary" size="sm" onClick={handleDeleteConfirm}>Yes, delete</Button>
+          <Button variant="outline" size="sm" onClick={() => setDeleteTarget(null)}>Cancel</Button>
         </div>
       </Modal>
 
-      {/* Edit Modal */}
-      <Modal
-        isOpen={!!editTarget}
-        onClose={() => setEditTarget(null)}
-        title="Edit Suggested Response"
-      >
+      <Modal isOpen={!!editTarget} onClose={() => setEditTarget(null)} title="Edit Suggested Response">
         <div className="space-y-4">
           <p className="text-sm text-[#8a7a6a] dark:text-stone-400">
             Edit the AI-generated management response for this review.
@@ -173,9 +171,7 @@ function History() {
             <Button variant="primary" size="sm" onClick={handleEditSave} disabled={isSaving}>
               {isSaving ? 'Saving...' : 'Save changes'}
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setEditTarget(null)}>
-              Cancel
-            </Button>
+            <Button variant="outline" size="sm" onClick={() => setEditTarget(null)}>Cancel</Button>
           </div>
         </div>
       </Modal>
