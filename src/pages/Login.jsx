@@ -42,7 +42,7 @@ function Login() {
             </Button>
           </div>
           <div className="mt-4">
-            <a href="http://localhost:5000/api/auth/github" className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold border transition-all hover:bg-stone-50" style={{ borderColor: '#1a1a1a', color: '#1a1a1a' }}>
+            <a href={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth/github`} className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold border transition-all hover:bg-stone-50" style={{ borderColor: '#1a1a1a', color: '#1a1a1a' }}>
               <span>🐙</span> Sign in with GitHub
             </a>
           </div>

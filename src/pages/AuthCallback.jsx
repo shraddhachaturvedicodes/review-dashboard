@@ -11,7 +11,7 @@ function AuthCallback() {
     const params = new URLSearchParams(window.location.search)
     const token = params.get('token')
     if (token) {
-      fetch('http://localhost:5000/api/auth/me', {
+      fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth/me`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
         .then(r => r.json())
