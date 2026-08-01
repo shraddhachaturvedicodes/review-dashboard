@@ -6,7 +6,7 @@ const User = require('../models/User')
 passport.use(new GitHubStrategy({
   clientID: process.env.GITHUB_CLIENT_ID,
   clientSecret: process.env.GITHUB_CLIENT_SECRET,
-  callbackURL: 'http://localhost:5000/api/auth/github/callback'
+  callbackURL: `${process.env.BACKEND_URL}/api/auth/github/callback`
 },
 async (accessToken, refreshToken, profile, done) => {
   try {
