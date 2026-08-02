@@ -103,7 +103,7 @@ router.get('/github/callback',
   passport.authenticate('github', { failureRedirect: '/login', session: false }),
   (req, res) => {
     const token = generateToken(req.user)
-    res.redirect(`http://localhost:5173/auth/callback?token=${token}`)
+    res.redirect(`${process.env.FRONTEND_URL}/auth/callback?token=${token}`)
   }
 )
 
