@@ -1,172 +1,419 @@
-# Guest Review Intelligence Dashboard
+# GuestLens — Guest Review Intelligence Dashboard
 
-An AI-powered web tool that analyzes guest reviews for eco-homestays — classifying sentiment, tagging themes, and generating management responses using Gemini AI.
+An AI-powered web application that analyzes guest reviews for eco-homestays by classifying sentiment, identifying themes, generating AI-powered management responses, and visualizing insights through an interactive dashboard.
 
-## Tech Stack
-- Frontend: React 18 + Vite
-- Styling: Tailwind CSS
-- Backend: Node.js + Express
-- AI: Gemini via OpenRouter API
-- Charts: Recharts
-- CSV Export: PapaParse
-- Deployment: Vercel (frontend)
+---
 
-## Core Features
-- Single and bulk review input
-- AI sentiment classification (Positive / Neutral / Negative)
-- Theme tagging (Food, Host, Cleanliness, Location, Value, Experience)
-- AI-generated management response via backend endpoint
-- Visual analytics dashboard (sentiment + theme charts)
-- CSV export of full analysis report
-- Save analyses to MongoDB via authenticated API
-- Full CRUD on saved analyses — create, read, update, delete from UI
-- History page showing all past analyses per user
-- Reusable component library (Button, Input, Modal, Toast, Loader)
-- Dark/light mode toggle with localStorage persistence
-- JWT authentication with register, login, and logout
-- GitHub OAuth via Passport.js
-- Protected routes — unauthenticated users redirected to /login
-- Rate limiting and input validation on auth endpoints
-- Error boundary for graceful error handling
-- Responsive layout across mobile, tablet, and desktop
+# Live Deployment
 
-## Project Structure
+- **Frontend:** https://guestlens-frontend.onrender.com
+- **Backend API:** https://guestlens-backend.onrender.com
+- **GitHub Repository:** https://github.com/shraddhachaturvedicodes/review-dashboard
+
+---
+
+# Known Limitations (Free Tier)
+
+- Render Free Tier spins down after inactivity. The first request may take **30–60 seconds** while the backend wakes up.
+- OpenRouter free-tier API has request limits. If AI analysis is rate-limited, wait around **30 seconds** and retry.
+
+---
+
+# Tech Stack
+
+### Frontend
+
+- React 18
+- Vite
+- Tailwind CSS v4
+- React Router
+- Recharts
+- PapaParse
+
+### Backend
+
+- Node.js
+- Express.js
+- MongoDB Atlas
+- Mongoose
+
+### Authentication
+
+- JWT Authentication
+- GitHub OAuth (Passport.js)
+
+### AI
+
+- Gemini API (via OpenRouter)
+
+### Deployment
+
+- Render (Frontend)
+- Render (Backend)
+
+---
+
+# Core Features
+
+### Authentication
+
+- User Registration
+- User Login
+- JWT Authentication
+- GitHub OAuth Login
+- Protected Routes
+- Logout
+
+### AI Review Analysis
+
+- Analyze Single Review
+- Analyze Multiple Reviews
+- AI Sentiment Classification
+- Theme Detection
+- AI-generated Management Response
+
+### Dashboard
+
+- Sentiment Analytics
+- Theme Distribution
+- Interactive Charts
+- Summary Cards
+
+### History
+
+- Save Review Analyses
+- View Previous Analyses
+- Edit Saved Analyses
+- Delete Analyses
+- Search Analyses
+
+### Export
+
+- CSV Export
+
+### UI Features
+
+- Responsive Design
+- Dark Mode / Light Mode
+- Toast Notifications
+- Error Boundary
+- Loading States
+
+### Backend Features
+
+- MongoDB Storage
+- Full CRUD Operations
+- Input Validation
+- Rate Limiting
+- Protected REST APIs
+
+---
+
+# Project Structure
+
+```text
 review-dashboard/
-
+│
 ├── src/
-
 │   ├── components/
-
-│   │   ├── ui/              # Reusable component library
-
+│   │   ├── ui/
+│   │   │   ├── Button.jsx
+│   │   │   ├── Input.jsx
+│   │   │   ├── Loader.jsx
+│   │   │   ├── Modal.jsx
+│   │   │   ├── Toast.jsx
+│   │   │   └── index.js
+│   │   │
 │   │   ├── Header.jsx
-
 │   │   ├── Footer.jsx
-
 │   │   ├── Hero.jsx
-
 │   │   ├── Card.jsx
-
-│   │   ├── ReviewInput.jsx
-
-│   │   ├── ResultsTable.jsx
-
 │   │   ├── Dashboard.jsx
-
+│   │   ├── ReviewInput.jsx
+│   │   ├── ResultsTable.jsx
 │   │   └── SummaryCard.jsx
-
+│   │
 │   ├── pages/
-
 │   │   ├── Home.jsx
-
 │   │   ├── About.jsx
-
-│   │   ├── Login.jsx
-
 │   │   ├── DashboardPage.jsx
-
-│   │   └── History.jsx
-
+│   │   ├── History.jsx
+│   │   ├── Login.jsx
+│   │   └── Register.jsx
+│   │
 │   ├── context/
-
+│   │   ├── AuthContext.jsx
 │   │   └── ThemeContext.jsx
+│   │
+│   ├── utils/
+│   │   ├── api.js
+│   │   └── gemini.js
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+│
+├── backend/
+│   ├── config/
+│   │   └── passport.js
+│   │
+│   ├── middleware/
+│   │   └── requireAuth.js
+│   │
+│   ├── models/
+│   │   ├── Analysis.js
+│   │   └── User.js
+│   │
+│   ├── routes/
+│   │   ├── ai.js
+│   │   ├── analyses.js
+│   │   └── auth.js
+│   │
+│   ├── server.js
+│   └── package.json
+│
+├── package.json
+└── README.md
+```
 
-│   └── utils/
+---
 
-│       ├── gemini.js
+# Run Frontend Locally
 
-│       └── api.js
+Clone the repository
 
-└── backend/
-
-├── server.js
-
-└── package.json
-
-## How to Run Frontend Locally
-
-1. Clone the repo and navigate into it:
+```bash
 git clone https://github.com/shraddhachaturvedicodes/review-dashboard.git
 
 cd review-dashboard
-2. Install dependencies:
+```
+
+Install dependencies
+
+```bash
 npm install
-3. Create a `.env` file in the project root with:
-VITE_GEMINI_API_KEY=your_openrouter_api_key
-4. Start the dev server:
+```
+
+Create a `.env` file
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+Run the frontend
+
+```bash
 npm run dev
-5. Open `http://localhost:5173`
+```
 
-## How to Run Backend Locally
+Frontend runs at
 
-1. Navigate to the backend folder:
+```
+http://localhost:5173
+```
+
+---
+
+# Run Backend Locally
+
+Go to backend folder
+
+```bash
 cd backend
-2. Install dependencies:
+```
+
+Install packages
+
+```bash
 npm install
-3. Create a `.env` file in the backend folder with:
+```
+
+Create `.env`
+
+```env
 PORT=5000
-4. Start the server:
+
+MONGO_URI=your_mongodb_connection_string
+
+JWT_SECRET=your_jwt_secret
+
+GITHUB_CLIENT_ID=your_github_client_id
+
+GITHUB_CLIENT_SECRET=your_github_client_secret
+
+OPENROUTER_API_KEY=your_openrouter_api_key
+
+FRONTEND_URL=http://localhost:5173
+
+BACKEND_URL=http://localhost:5000
+```
+
+Run backend
+
+```bash
 npm run dev
-5. The API will be running at `http://localhost:5000/api/analyses`
+```
 
-**Note:** Both the frontend (port 5173) and backend (port 5000) need to run at the same time, in separate terminal windows, for the app to work fully.
+Backend runs at
 
-## API Endpoints
+```
+http://localhost:5000/api
+```
+
+> **Note:** Run both frontend and backend simultaneously in separate terminal windows.
+
+---
+
+# REST API Endpoints
+
+## Authentication
 
 | Method | Endpoint | Description |
-|--------|----------|--------------|
-| GET | `/api/analyses` | Get all saved analyses |
-| GET | `/api/analyses/:id` | Get a single analysis by ID |
-| POST | `/api/analyses` | Create a new saved analysis |
-| PUT | `/api/analyses/:id` | Update an existing analysis |
-| DELETE | `/api/analyses/:id` | Delete an analysis |
-| GET | `/api/analyses/search?theme=&sentiment=&q=` | Search/filter analyses |
+|---------|----------|-------------|
+| POST | `/api/auth/register` | Register User |
+| POST | `/api/auth/login` | Login User |
+| GET | `/api/auth/me` | Get Current User |
+| GET | `/api/auth/github` | GitHub OAuth |
 
-All endpoints return JSON and use standard HTTP status codes (200, 201, 204, 400, 404, 500).
+---
 
-## Component Library
+## Analyses
 
-Located in `src/components/ui/`, exported via a single `index.js`:
-- **Button** — variants (primary, secondary, outline), sizes (sm, md, lg)
-- **Input** — labeled input with error display
-- **Modal** — focus-trapped, closes on Escape or backdrop click
-- **Toast** — auto-dismissing notification (success, error, info)
-- **Loader** — spinner and skeleton variants
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/api/analyses` | Get All Analyses |
+| GET | `/api/analyses/:id` | Get Single Analysis |
+| POST | `/api/analyses` | Save Analysis |
+| PUT | `/api/analyses/:id` | Update Analysis |
+| DELETE | `/api/analyses/:id` | Delete Analysis |
+| GET | `/api/analyses/search` | Search Analyses |
 
-## Project Context
+---
 
-Built as part of the TBI-GEU Summer Internship Program 2026 — AI-Assisted Full Stack Web Development Track.
+## AI
 
-**Intern:** Shraddha Chaturvedi
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| POST | `/api/ai/analyse` | Analyze Guest Review |
+
+---
+
+All APIs return JSON using standard HTTP response codes.
+
+- 200 OK
+- 201 Created
+- 204 No Content
+- 400 Bad Request
+- 401 Unauthorized
+- 404 Not Found
+- 500 Internal Server Error
+
+---
+
+# Reusable Component Library
+
+Located inside
+
+```
+src/components/ui/
+```
+
+Components
+
+- Button
+- Input
+- Modal
+- Toast
+- Loader
+
+Features include
+
+- Multiple variants
+- Responsive
+- Accessible
+- Reusable throughout the application
+
+---
+
+# Database Schema
+
+Database: **MongoDB Atlas**
+
+## Analysis Collection
+
+| Field | Type | Description |
+|--------|------|-------------|
+| _id | ObjectId | MongoDB ID |
+| userId | ObjectId | User Reference |
+| review | String | Guest Review |
+| sentiment | String | Positive / Neutral / Negative |
+| theme | String | Review Theme |
+| response | String | AI-generated Response |
+| createdAt | Date | Timestamp |
+
+---
+
+# Security Features
+
+- JWT Authentication
+- Password Hashing (bcrypt)
+- Protected API Routes
+- Express Validator
+- Rate Limiting
+- GitHub OAuth
+- Environment Variables
+- MongoDB Authentication
+
+---
+
+# Deployment
+
+### Frontend
+
+Render
+
+https://guestlens-frontend.onrender.com
+
+### Backend
+
+Render
+
+https://guestlens-backend.onrender.com
+
+---
+
+# Future Improvements
+
+- Multi-language Review Analysis
+- Image Review Support
+- Email Notifications
+- Admin Dashboard
+- Review Trend Prediction
+- AI Report Export (PDF)
+- Cloud Storage Integration
+- Enhanced Analytics
+
+---
+
+# Project Context
+
+Developed as part of the
+
+**TBI-GEU Summer Internship Program 2026**
+
+**AI-Assisted Full Stack Web Development Track**
+
+---
+
+# Author
+
+**Shraddha Chaturvedi**
+
 **Intern ID:** TBI-26101134
-**Institution:** Graphic Era University, Dehradun
 
-## Database
+**Graphic Era University, Dehradun**
 
-**Choice:** MongoDB Atlas (cloud-hosted NoSQL database)
+---
 
-**Why MongoDB:** Review analyses have a consistent, document-based structure — each analysis is a self-contained record with review text, sentiment, theme, and response. MongoDB's flexible document model fits this perfectly without needing relational joins.
+# License
 
-**ODM:** Mongoose — provides schema validation, typed models, and clean async/await query syntax.
-
-**Schema:**
-
-The app has one collection: `analyses`
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| _id | ObjectId | auto | MongoDB auto-generated unique ID |
-| review | String | yes | Original guest review text |
-| sentiment | String | yes | Positive, Neutral, or Negative |
-| theme | String | yes | Food, Host, Cleanliness, Location, Value, or Experience |
-| response | String | yes | AI-generated management response |
-| createdAt | Date | auto | Timestamp set automatically on creation |
-
-## Set Up the Database
-
-1. Create a free MongoDB Atlas account at mongodb.com/cloud/atlas
-2. Create a new M0 (free) cluster
-3. Create a database user with read/write access
-4. Add your IP to the Network Access list (or allow 0.0.0.0/0 for development)
-5. Get your connection string from Connect → Drivers → Node.js
-6. Add it to backend/.env as MONGO_URI
+This project was developed for academic and internship purposes under the TBI-GEU Summer Internship Program 2026.
