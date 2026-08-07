@@ -15,7 +15,7 @@ export async function analyzeReview(reviewText) {
   const data = await res.json()
 
   if (!res.ok) {
-    throw new Error(data.error || 'Analysis failed')
+    throw new Error(data.error || 'Analysis failed. Please try again.')
   }
 
   return data
