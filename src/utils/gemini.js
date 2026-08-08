@@ -3,7 +3,8 @@ const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
 export async function analyzeReview(reviewText) {
   const token = localStorage.getItem('guestlens-token')
 
-  const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/ai/analyse`, {
+  const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/api$/, '')
+const res = await fetch(`${BASE}/api/ai/analyse`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
