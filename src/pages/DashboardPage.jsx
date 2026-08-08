@@ -24,7 +24,7 @@ function DashboardPage() {
       )
       setResults(analyzed)
     } catch (err) {
-      setError('The AI model is currently rate-limited. Please wait 30 seconds and try again.')
+      setError(err.message || 'Analysis failed. Please try again.')
     }
     setIsLoading(false)
     setProgress({ current: 0, total: 0 })
