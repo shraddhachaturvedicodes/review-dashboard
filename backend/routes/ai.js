@@ -2,31 +2,92 @@ const express = require('express')
 const requireAuth = require('../middleware/requireAuth')
 const router = express.Router()
 
-const MODELS = [
+const SENTIMENTS = ['Positive', 'Neutral', 'Negative']
+const THEMES = ['Food', 'Host', 'Cleanliness', 'Location', 'Value', 'Experience']
+
+// Tried first if available. Anything not found is skipped on a 404.
+const PREFERRED = [
+  'openrouter/free',
+  'google/gemma-4-31b-it:free',
   'google/gemma-4-26b-a4b-it:free',
-  'meta-llama/llama-3.2-3b-instruct:free',
-  'openai/gpt-oss-20b:free',
-  'nvidia/nemotron-3-nano-30b-a3b:free',
 ]
 
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
+const MAX_ATTEMPTS = 6
+const MODEL_LIST_TTL_MS = 10 * 60 * 1000
+const REQUEST_TIMEOUT_MS = 20000
+const EXCLUDE = /safety|guard|embed|vl\b|vision|code/i
 
-const tryModel = async (model, prompt, apiKey) => {
-  const apiRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+let modelCache = { ids: [], fetchedAt: 0 }
+
+const shuffle = (arr) => {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+// Ask OpenRouter which free models exist right now (cached for 10 minutes)
+const getFreeModels = async () => {
+  const fresh = Date.now() - modelCache.fetchedAt < MODEL_LIST_TTL_MS
+  if (fresh && modelCache.ids.length) return modelCache.ids
+  try {
+    const res = await fetch('https://openrouter.ai/api/v1/models', {
+      signal: AbortSignal.timeout(8000),
+    })
+    const json = await res.json()
+    const ids = (json.data || [])
+      .map((m) => m.id)
+      .filter((id) => id.endsWith(':free') && !EXCLUDE.test(id))
+    if (ids.length) modelCache = { ids, fetchedAt: Date.now() }
+  } catch (err) {
+    console.log('Could not refresh model list:', err.message)
+  }
+  return modelCache.ids
+}
+
+const buildCandidates = async () => {
+  const discovered = await getFreeModels()
+  const rest = shuffle(discovered.filter((id) => !PREFERRED.includes(id)))
+  const preferred = PREFERRED.filter(
+    (id) => id === 'openrouter/free' || discovered.includes(id) || discovered.length === 0
+  )
+  return [...preferred, ...rest].slice(0, MAX_ATTEMPTS)
+}
+
+const callModel = async (model, prompt) => {
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${apiKey}`,
+      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
       'Content-Type': 'application/json',
-      'HTTP-Referer': 'https://guestlens-frontend.onrender.com',
-      'X-Title': 'GuestLens'
+      'HTTP-Referer': process.env.FRONTEND_URL || 'http://localhost:5173',
+      'X-Title': 'GuestLens',
     },
     body: JSON.stringify({
       model,
-      messages: [{ role: 'user', content: prompt }]
-    })
+      max_tokens: 600,
+      messages: [{ role: 'user', content: prompt }],
+    }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   })
-  const data = await apiRes.json()
-  return { ok: apiRes.ok, status: apiRes.status, data }
+  const data = await res.json().catch(() => ({}))
+  return { ok: res.ok, status: res.status, data }
+}
+
+const parseAnalysis = (content) => {
+  const match = content.replace(/```json|```/g, '').match(/\{[\s\S]*\}/)
+  if (!match) return null
+  const parsed = JSON.parse(match[0])
+  if (!SENTIMENTS.includes(parsed.sentiment)) return null
+  if (!THEMES.includes(parsed.theme)) return null
+  if (typeof parsed.response !== 'string' || !parsed.response.trim()) return null
+  return {
+    sentiment: parsed.sentiment,
+    theme: parsed.theme,
+    response: parsed.response.trim(),
+  }
 }
 
 router.post('/analyse', requireAuth, async (req, res) => {
@@ -52,21 +113,17 @@ Rules:
 - Do not return empty fields
 - Return only the JSON object, nothing else
 
-Guest review: "${review}"`
+Guest review: ${JSON.stringify(review.trim())}`
 
-  let lastError = null
+  const candidates = await buildCandidates()
+  console.log('Candidate models:', candidates.join(', '))
 
-  for (const model of MODELS) {
+  for (const model of candidates) {
     try {
-      console.log(`Trying model: ${model}`)
-      const { ok, status, data } = await tryModel(model, prompt, process.env.OPENROUTER_API_KEY)
+      const { ok, status, data } = await callModel(model, prompt)
 
       if (!ok) {
-        console.log(`Model ${model} failed with status ${status}:`, data?.error?.message)
-        if (status === 429 || status === 503) {
-          await sleep(500)
-          continue
-        }
+        console.log(`Model ${model} failed with status ${status}: ${data?.error?.message || 'no message'}`)
         continue
       }
 
@@ -76,32 +133,22 @@ Guest review: "${review}"`
         continue
       }
 
-      const cleaned = content.replace(/```json|```/g, '').trim()
-      const parsed = JSON.parse(cleaned)
-
-      if (!parsed.sentiment || !parsed.theme || !parsed.response) {
-        console.log(`Model ${model} returned incomplete JSON`)
+      const result = parseAnalysis(content)
+      if (!result) {
+        console.log(`Model ${model} returned invalid or out-of-enum JSON`)
         continue
       }
 
       console.log(`Success with model: ${model}`)
-      return res.status(200).json({
-        review: review.trim(),
-        sentiment: parsed.sentiment,
-        theme: parsed.theme,
-        response: parsed.response
-      })
-
+      return res.status(200).json({ review: review.trim(), ...result })
     } catch (err) {
-      console.log(`Model ${model} threw error:`, err.message)
-      lastError = err
-      continue
+      console.log(`Model ${model} threw: ${err.message}`)
     }
   }
 
-  console.error('All models failed')
+  console.error('All candidate models failed')
   return res.status(503).json({
-    error: 'AI analysis is temporarily unavailable. All models are busy. Please try again in a minute.'
+    error: 'AI analysis is temporarily unavailable because the free models are busy. Please try again in a minute.',
   })
 })
 
